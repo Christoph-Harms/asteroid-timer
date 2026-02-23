@@ -25,7 +25,7 @@ import Nemo.Alarms 1.0
 Application {
     id: app
 
-    centerColor: "#A6005F"
+    centerColor: "#F6F05F"
     outerColor: "#0C0003"
 
     property var alarmObject: null
@@ -41,6 +41,18 @@ Application {
         id: lastTimerDuration
         key: "/org/asteroidos/timer/last-timer-duration"
         defaultValue: 5*60
+    }
+
+    ConfigurationValue {
+        id: timerRunning
+        key: "/org/asteroidos/timer/running"
+        defaultValue: false
+    }
+
+    ConfigurationValue {
+        id: timerRemainingSeconds
+        key: "/org/asteroidos/timer/remaining-seconds"
+        defaultValue: -1
     }
 
     AlarmsModel {
@@ -162,6 +174,9 @@ Application {
             if (alarmObject !== null) {
                 alarmObject.deleteAlarm()
                 timer.stop()
+
+                timerRunning.value = false
+                timerRemainingSeconds.value = -1
             } else {
                 alarmObject = alarmModel.createAlarm()
                 alarmObject.countdown = true
@@ -173,6 +188,9 @@ Application {
                 startDate = new Date
                 lastTimerDuration.value = selectedTime = seconds
                 timer.start()
+
+                timerRunning.value = true
+                timerRemainingSeconds.value = seconds
             }
         }
     }
@@ -186,12 +204,17 @@ Application {
         onTriggered: {
             if(seconds <= 0) {
                 timer.stop()
+
+                timerRunning.value = false
+                timerRemainingSeconds.value = -1
             } else {
                 var currentDate = new Date
                 seconds = selectedTime - (currentDate.getTime() - startDate.getTime())/1000
                 secondLV.currentIndex = seconds%60
                 minuteLV.currentIndex = (seconds%3600)/60
                 hourLV.currentIndex = seconds/3600
+
+                timerRemainingSeconds.value = Math.round(seconds)
             }
         }
     }
